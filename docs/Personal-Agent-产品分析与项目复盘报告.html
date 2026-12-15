@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Agent 产品分析与原型复盘报告</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #3730a3;
+      --accent-soft: #eef2ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 16px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .toolbar {
+      max-width: 900px;
+      margin: 0 auto 16px;
+      padding: 12px 18px;
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    }
+
+    .toolbar-text {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .toolbar-btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #4f46e5;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toolbar-btn:hover {
+      background: #4338ca;
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 40px 44px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .hero {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #c7d2fe;
+    }
+
+    .badge.teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: #99f6e4;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+
+    .meta-line {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 18px 0 26px;
+      break-inside: avoid;
+    }
+
+    .kpi-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .kpi-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .kpi-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    h2 {
+      margin: 28px 0 12px;
+      padding-left: 10px;
+      border-left: 4px solid var(--accent);
+      font-size: 17.5px;
+      line-height: 1.35;
+      color: var(--ink);
+      break-after: avoid;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 14.5px;
+      color: var(--ink);
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 10px;
+      color: var(--ink-secondary);
+    }
+
+    ul, ol {
+      margin: 6px 0 12px;
+      padding-left: 20px;
+      color: var(--ink-secondary);
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    strong {
+      color: var(--ink);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .callout {
+      margin: 12px 0 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid #c7d2fe;
+      color: var(--ink-secondary);
+      break-inside: avoid;
+    }
+
+    .callout.teal {
+      background: var(--teal-soft);
+      border-color: #99f6e4;
+    }
+
+    .callout.amber {
+      background: var(--amber-soft);
+      border-color: #fde68a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px;
+      font-size: 12.5px;
+      break-inside: avoid;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #fafbfd;
+    }
+
+    .diagram-box {
+      margin: 14px 0 18px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fcfdff;
+      break-inside: avoid;
+    }
+
+    .diagram-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 10px 0 16px;
+      break-inside: avoid;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill.l0 { background: #e0f2fe; color: #0369a1; }
+    .pill.l1 { background: #dcfce7; color: #15803d; }
+    .pill.l2 { background: #fef3c7; color: #b45309; }
+    .pill.deny { background: #ffe4e6; color: #be123c; }
+
+    .footer-note {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @page {
+      size: A4;
+      margin: 13mm 14mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 12.5px;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page {
+        max-width: none;
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      h2 {
+        margin-top: 20px;
+      }
+      .page-break {
+        break-before: page;
+        page-break-before: always;
+        margin-top: 0;
+      }
+      .kpi-grid {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar no-print">
+    <div class="toolbar-text">
+      <strong>PDF 导出指引：</strong>点击右侧按钮后，目标打印机选「另存为 PDF」，纸张选 A4，建议开启「背景图形」、关闭「页眉和页脚」。
+    </div>
+    <button class="toolbar-btn" onclick="window.print()">打印 / 导出 PDF</button>
+  </div>
+
+  <main class="page">
+    <header class="hero">
+      <div class="eyebrow">
+        <span class="badge">Personal Agent 产品分析与复盘</span>
+        <span class="badge teal">Local-First 原型实证</span>
+        <span class="badge">存在感设计 · 记忆系统 · 评测体系</span>
+      </div>
+      <h1>从需求自用到可信赖执行：Personal Agent 产品设计与原型复盘报告</h1>
+      <p class="subtitle">
+        基于 Pi RPC 极简内核与 OpenCode Client-Server 范式的本地个人助理实践（含 Meta Muse / Manus Cue 竞品拆解）
+      </p>
+      <div class="meta-line">
+        定位：具备 AI Agent 工程落地经验的产品实践复盘 ｜ 技术底座：Node.js 24 + SQLite WAL + MCP 解耦架构
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-num">3 级存在感</div>
+        <div class="kpi-label">不过度打扰 · 不缺席关键</div>
+        <div class="kpi-desc">静默整理 / 轻量汇报 / 高危挂起</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num">防重发闭环</div>
+        <div class="kpi-label">中断保态与不确定态挂起</div>
+        <div class="kpi-desc">步级检查点 + 外部 intent 防重</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num">4 层沙箱</div>
+        <div class="kpi-label">隐私边界与信任底座</div>
+        <div class="kpi-desc">Env 隔离 + --permission + DLP</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num">15 / 15 通过</div>
+        <div class="kpi-label">确定性自动化回归验证</div>
+        <div class="kpi-desc">状态机 + 微信桥接 + 沙箱实测</div>
+      </div>
+    </section>
+
+    <h2>一、背景与问题定义：自用需求（Dogfooding）暴露的 4 大断层</h2>
+    <p>
+      这个项目并非从抽象概念出发，而是源于我自己的真实工作流：<strong>日常用微信测试交互、把碎片记录放入本地笔记，周末让模型整理成周报并按需外发</strong>。在长期拿自己做第一用户的迭代中，我发现通用 ChatBot 要演进为真正的 Personal Agent，必须先跨过 4 个真实断层：
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 18%;">断层维度</th>
+          <th style="width: 41%;">通用 ChatBot 的真实痛点</th>
+          <th style="width: 41%;">对 Personal Agent 的核心产品要求</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. 记忆断层</strong></td>
+          <td>每次新对话都要重复交代“周报按进展、风险、下周计划组织”，长上下文后偏好逐渐失效。</td>
+          <td><strong>显式可控 + 跨会话持久化</strong>：关键偏好长期稳定注入，用户可随时查看、修改、删除，拒绝“黑盒漂移”。</td>
+        </tr>
+        <tr>
+          <td><strong>2. 主动性断层</strong></td>
+          <td>要么纯被动等待问答，要么拿到工具权限后直接发消息、改文件，分寸感失控。</td>
+          <td><strong>存在感分级控制</strong>：本地整理静默干活，对外发声或修改外部状态只在关键节点主动停下确认。</td>
+        </tr>
+        <tr>
+          <td><strong>3. 异步中断断层</strong></td>
+          <td>微信交互常跨数小时（用户很久后才点确认），或中途断网/崩溃；重跑极易重复发微信。</td>
+          <td><strong>断点保态 + 不确定态挂起</strong>：跨重启不丢上下文；若无法确认外部操作是否已发出，绝不盲目重发。</td>
+        </tr>
+        <tr>
+          <td><strong>4. 隐私信任断层</strong></td>
+          <td>个人助理读取最私密的工作笔记与账号，一旦误读 <code>.env</code> 或将 Token 发进群聊即酿成事故。</td>
+          <td><strong>可验证的最小权限沙箱</strong>：目录与敏感文件黑名单、脚本执行隔离与外发 DLP 扫描是放权的前提。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="page-break">二、竞品深度拆解：Meta Muse vs Manus Cue vs Local-First 原型</h2>
+    <p>
+      我选取当前 Personal Agent 赛道的两个典型标杆——<strong>Meta Muse</strong> 与 <strong>Manus Cue</strong>，围绕“上下文接入、记忆机制、存在感控制与安全护栏”与我的本地优先原型进行横向拆解：
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 15%;">对比维度</th>
+          <th style="width: 28%;">Meta Muse（云端泛生活管家）</th>
+          <th style="width: 28%;">Manus Cue（独立数字身份分身）</th>
+          <th style="width: 29%;">本项目（Local-First 原型）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>运行形态</strong></td>
+          <td>运行在专属云端 Linux VM，配备虚拟浏览器与文件系统，适合跨应用执行长任务。</td>
+          <td>独立个人代理应用，可为 Agent 分配专属邮箱、手机号、钱包及多 Agent 协同环境。</td>
+          <td>本地常驻 Daemon（HTTP + SSE）+ 极简 Pi RPC 内核，微信等外部能力仅作为 MCP 解耦接入。</td>
+        </tr>
+        <tr>
+          <td><strong>上下文与入口</strong></td>
+          <td>深度打通 WhatsApp、邮件、日历、社交与健康等高频个人数据源。</td>
+          <td>接入 Telegram、Slack、iMessage 等多 IM 通道，侧重跨通道收件箱与日程推进。</td>
+          <td>受控本地 <code>.state/notes</code> 笔记沙箱 + 显式偏好库 + 外部 MCP 通道。</td>
+        </tr>
+        <tr>
+          <td><strong>记忆系统</strong></td>
+          <td>在云端持久维护个人目标、行程偏好与多步任务状态。</td>
+          <td>采用 <strong>Memory + Dream</strong> 持久化记忆框架沉淀习惯与持续项目背景。</td>
+          <td><strong>已实现</strong>：显式 <code>memory</code> 表 + JSONL 树状会话 + <code>task_steps</code> 轨迹；<br><strong>V3 规划</strong>：基于草稿 Diff 提炼候选记忆。</td>
+        </tr>
+        <tr>
+          <td><strong>存在感与安全</strong></td>
+          <td>支持离线后台推进；通过 <strong>Sentinel</strong> 安全层对付款、发消息触发人工审批。</td>
+          <td>后台定期跟踪与自动化流；按授权边界管控工具与资金操作权限。</td>
+          <td><code>plan</code>/<code>auto</code> 双模式 + 3 级存在感挂起 + <strong>4 层本地安全沙箱（含 DLP 扫密）</strong>。</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>竞品分析核心结论：</strong>个人助理真正的护城河不是“能调多少工具”，而是<strong>低打扰高信任的交互分寸</strong>——（1）平时静默把低风险整理做到位；（2）涉及对外发声、不可逆动作与灰色失败状态时主动停下请示；（3）把用户对“隐私泄漏”和“重复社死”的担忧用硬规则彻底兜住。
+    </div>
+
+    <h2>三、核心产品与交互设计：把工程能力翻译为“存在感与信任感”</h2>
+
+    <h3>3.1 Agent“存在感”分级矩阵：既不过度打扰，也不缺席关键时刻</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 18%;">存在感层级</th>
+          <th style="width: 28%;">触发动作 / 工具</th>
+          <th style="width: 27%;">交互与状态策略</th>
+          <th style="width: 27%;">产品体验目的</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill l0">L0 · 静默自主</span></td>
+          <td><code>list_notes</code>、<code>read_note</code>、<code>write_draft</code>、<code>run_sandbox_script</code></td>
+          <td>后台静默推进并落盘 <code>task_steps</code>，仅通过 SSE 流暴露可选观测，不弹窗打断用户。</td>
+          <td>把繁琐的素材检索、数据整理、草稿生成全部静默消化，减少无意义确认疲劳。</td>
+        </tr>
+        <tr>
+          <td><span class="pill l1">L1 · 轻量汇报</span></td>
+          <td><code>ask</code> 完成结果、<code>export</code> 导出、<code>schedule</code> 周期汇总</td>
+          <td>输出清晰结果草稿与文件路径；若检测到人工修改过导出草稿，<strong>拒绝覆盖并提示</strong>。</td>
+          <td>及时交付成果，同时绝对尊重用户的最终编辑主权。</td>
+        </tr>
+        <tr>
+          <td><span class="pill l2">L2 · 关键介入</span></td>
+          <td>外部 MCP（如微信发消息）、<code>ask_user</code> 追问、不确定外发恢复</td>
+          <td>立即写检查点并转为 <code>waiting_approval</code> / <code>waiting_input</code>，释放子进程租约并推送确认卡片。</td>
+          <td>把人工注意力集中在高代价动作、关键决策缺口与异常兜底的瞬间。</td>
+        </tr>
+        <tr>
+          <td><span class="pill deny">硬拦截 · 静默阻断</span></td>
+          <td><code>plan</code> 模式尝试写入、读取 <code>.env</code>、外发内容含密钥/Token</td>
+          <td>策略层与沙箱直接 <code>deny</code> / <code>ERR_ACCESS_DENIED</code>，不依赖模型自身自觉。</td>
+          <td>消除“Prompt Injection 诱导泄密”与误读敏感文件的心理恐惧。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="diagram-box">
+      <div class="diagram-title">图 1：Personal Agent 存在感分级与四层安全护栏架构</div>
+      <svg viewBox="0 0 820 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="系统架构图">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+          </marker>
+        </defs>
+        <!-- Client Layer -->
+        <rect x="14" y="16" width="160" height="228" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
+        <text x="94" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">交互通道 / 客户端</text>
+        <rect x="28" y="56" width="132" height="44" rx="7" fill="#ffffff" stroke="#94a3b8" />
+        <text x="94" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">微信 / 外部 MCP</text>
+        <text x="94" y="91" text-anchor="middle" font-size="10" fill="#64748b">异步卡片审批与消息</text>
+        <rect x="28" y="112" width="132" height="44" rx="7" fill="#ffffff" stroke="#94a3b8" />
+        <text x="94" y="131" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">CLI (agent.mjs)</text>
+        <text x="94" y="147" text-anchor="middle" font-size="10" fill="#64748b">ask / approve / export</text>
+        <rect x="28" y="168" width="132" height="44" rx="7" fill="#ffffff" stroke="#94a3b8" />
+        <text x="94" y="187" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Daemon 定时触发</text>
+        <text x="94" y="203" text-anchor="middle" font-size="10" fill="#64748b">schedules 主动汇总</text>
+
+        <!-- Runtime Layer -->
+        <rect x="208" y="16" width="215" height="228" rx="10" fill="#eef2ff" stroke="#a5b4fc" />
+        <text x="315" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#312e81">Bot 运行时 (Daemon + Runner)</text>
+        <rect x="224" y="56" width="183" height="48" rx="7" fill="#ffffff" stroke="#818cf8" />
+        <text x="315" y="76" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">HTTP REST + SSE 事件流</text>
+        <text x="315" y="93" text-anchor="middle" font-size="10" fill="#475569">实时进度 · 审批唤醒 · 零耦合</text>
+        <rect x="224" y="116" width="183" height="52" rx="7" fill="#ffffff" stroke="#818cf8" />
+        <text x="315" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">SQLite WAL 状态机</text>
+        <text x="315" y="152" text-anchor="middle" font-size="10" fill="#475569">lease_token 租约 · task_steps</text>
+        <rect x="224" y="180" width="183" height="48" rx="7" fill="#ffffff" stroke="#818cf8" />
+        <text x="315" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Pi RPC 子进程内核</text>
+        <text x="315" y="216" text-anchor="middle" font-size="10" fill="#475569">--session-id 树状上下文持久化</text>
+
+        <!-- Policy & Sandbox Layer -->
+        <rect x="458" y="16" width="348" height="228" rx="10" fill="#f0fdfa" stroke="#5eead4" />
+        <text x="632" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">存在感策略门 &amp; 四层安全沙箱</text>
+
+        <rect x="474" y="56" width="152" height="54" rx="7" fill="#ffffff" stroke="#2dd4bf" />
+        <text x="550" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">1. 进程与目录隔离</text>
+        <text x="550" y="94" text-anchor="middle" font-size="10" fill="#475569">剥离宿主密钥 · 独立 cwd</text>
+
+        <rect x="638" y="56" width="152" height="54" rx="7" fill="#ffffff" stroke="#2dd4bf" />
+        <text x="714" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">2. 敏感文件黑名单</text>
+        <text x="714" y="94" text-anchor="middle" font-size="10" fill="#475569">禁读 .env / key / sqlite</text>
+
+        <rect x="474" y="122" width="152" height="54" rx="7" fill="#ffffff" stroke="#2dd4bf" />
+        <text x="550" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">3. Node 24 --permission</text>
+        <text x="550" y="160" text-anchor="middle" font-size="10" fill="#475569">禁 child_process · 限时限存</text>
+
+        <rect x="638" y="122" width="152" height="54" rx="7" fill="#fff1f2" stroke="#fda4af" />
+        <text x="714" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">4. 外发 DLP 扫密拦截</text>
+        <text x="714" y="160" text-anchor="middle" font-size="10" fill="#881337">命中 Token/私钥直接 Deny</text>
+
+        <rect x="474" y="188" width="316" height="40" rx="7" fill="#fffbeb" stroke="#fcd34d" />
+        <text x="632" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">L2 审批门：外部副作用 (write_external) 挂起待人拍板</text>
+        <text x="632" y="221" text-anchor="middle" font-size="10" fill="#b45309">plan 模式仅放行只读 · auto 模式放行 L0 后在关键节点暂停</text>
+
+        <!-- Arrows -->
+        <line x1="174" y1="130" x2="206" y2="130" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)" />
+        <line x1="423" y1="130" x2="456" y2="130" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)" />
+      </svg>
+    </div>
+
+    <h3>3.2 异步长任务：中断保态续跑与“不确定副作用防重发”闭环</h3>
+    <p>
+      在真实 IM 场景下，用户经常在几个小时后才回复确认，运行过程中也可能遇到子进程退出或电脑重启。原型通过<strong>四层持久化（会话 JSONL + 任务状态机 + <code>task_steps</code> 检查点 + <code>lease_token</code> 租约）</strong>，保证任务既能在崩溃后无缝接着做，又绝不会在恢复时把微信消息发两遍：
+    </p>
+
+    <div class="diagram-box">
+      <div class="diagram-title">图 2：异步任务状态流转与“外部副作用崩溃防重发”保护机制</div>
+      <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="任务状态机图">
+        <defs>
+          <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+          </marker>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c" />
+          </marker>
+        </defs>
+
+        <rect x="20" y="102" width="106" height="44" rx="8" fill="#f1f5f9" stroke="#64748b" />
+        <text x="73" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">queued</text>
+        <text x="73" y="137" text-anchor="middle" font-size="10" fill="#475569">同会话串行排队</text>
+
+        <rect x="190" y="102" width="144" height="44" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5" />
+        <text x="262" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">running (租约锁)</text>
+        <text x="262" y="137" text-anchor="middle" font-size="10" fill="#4338ca">每步写 tool_intent/result</text>
+
+        <rect x="415" y="36" width="192" height="50" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+        <text x="511" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">waiting_approval</text>
+        <text x="511" y="73" text-anchor="middle" font-size="10" fill="#b45309">外部操作确认 / 不确定态挂起</text>
+
+        <rect x="415" y="168" width="192" height="48" rx="8" fill="#fefce8" stroke="#ca8a04" />
+        <text x="511" y="189" text-anchor="middle" font-size="12" font-weight="700" fill="#854d0e">waiting_input</text>
+        <text x="511" y="205" text-anchor="middle" font-size="10" fill="#a16207">ask_user 等待补充信息</text>
+
+        <rect x="680" y="62" width="118" height="42" rx="8" fill="#ecfdf5" stroke="#059669" />
+        <text x="739" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">done</text>
+        <text x="739" y="96" text-anchor="middle" font-size="10" fill="#047857">完成并落盘结果</text>
+
+        <rect x="680" y="152" width="118" height="42" rx="8" fill="#fff1f2" stroke="#e11d48" />
+        <text x="739" y="171" text-anchor="middle" font-size="12" font-weight="700" fill="#9f1239">failed / cancelled</text>
+        <text x="739" y="186" text-anchor="middle" font-size="10" fill="#be123c">超限或人工拒绝</text>
+
+        <!-- Transitions -->
+        <line x1="126" y1="124" x2="188" y2="124" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow2)" />
+        <text x="157" y="116" text-anchor="middle" font-size="9.5" fill="#475569">claim</text>
+
+        <!-- Crash retry -->
+        <path d="M 235 102 C 222 72, 118 72, 95 100" fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow2)" />
+        <text x="166" y="69" text-anchor="middle" font-size="9.5" fill="#475569">普通崩溃 / 租约过期自动重领</text>
+
+        <!-- Uncertain side effect -->
+        <path d="M 310 102 L 413 68" fill="none" stroke="#be123c" stroke-width="1.6" marker-end="url(#arrowRed)" />
+        <text x="352" y="73" text-anchor="middle" font-size="9.5" font-weight="700" fill="#be123c">外发崩溃防重!</text>
+
+        <!-- Ask user -->
+        <path d="M 310 146 L 413 186" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow2)" />
+
+        <!-- Approve / Reply back to queued -->
+        <path d="M 415 46 C 290 12, 120 18, 62 100" fill="none" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arrow2)" />
+        <text x="245" y="18" text-anchor="middle" font-size="9.5" fill="#0f766e">approve (--skip-uncertain) 释放子进程后跨重启唤醒</text>
+
+        <path d="M 415 206 C 270 226, 120 218, 76 148" fill="none" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arrow2)" />
+        <text x="245" y="227" text-anchor="middle" font-size="9.5" fill="#0f766e">reply 补充上下文后回到队列从断点续跑</text>
+
+        <!-- Done & Failed -->
+        <path d="M 334 118 L 678 85" fill="none" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow2)" />
+        <path d="M 334 134 L 678 168" fill="none" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#arrow2)" />
+        <path d="M 607 72 L 680 158" fill="none" stroke="#be123c" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrowRed)" />
+        <text x="652" y="123" text-anchor="middle" font-size="9.5" fill="#be123c">reject</text>
+      </svg>
+    </div>
+
+    <h3>3.3 个人记忆系统：从“显式可控”演进到“隐式反馈学习闭环”</h3>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">已落地能力（V2 原型）</div>
+        <ul>
+          <li><strong>显式偏好库</strong>：<code>remember</code> / <code>forget</code> + 工具侧 <code>read_memory</code> / <code>save_memory</code>，用户拥有完全透明的增删查控制权。</li>
+          <li><strong>三层记忆分离</strong>：长期偏好（<code>memory</code>）、树状对话（Pi JSONL）、步骤检查点（<code>task_steps</code>）解耦存储，防止污染。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">V3 反馈学习闭环设计（PRD 规划）</div>
+        <ul>
+          <li><strong>草稿 Diff 提炼</strong>：利用 <code>export</code> 原生人工修改检测能力，对比初稿与用户定稿差异，自动识别排版/措辞偏好。</li>
+          <li><strong>先确认后固化</strong>：不偷偷改写长期记忆，而是生成轻量“候选偏好确认卡片”，用户点确认后再入库，兼顾智能与可控。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="page-break">四、Agent 体验评估体系设计</h2>
+    <p>
+      围绕“任务能不能做成、是否过度打扰、记不记得住、安不安全”四个核心问题，设计了一套工程可落地的 <strong>4 维度 × 10 项核心指标</strong>，把主观体验转化为可追踪数据：
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">评估维度</th>
+          <th style="width: 24%;">核心指标</th>
+          <th style="width: 34%;">指标定义与产品目标</th>
+          <th style="width: 25%;">评测落地方式</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="2"><strong>1. 任务效能</strong></td>
+          <td><strong>任务完成率（TCR）</strong><br><strong>中断恢复成功率</strong></td>
+          <td>满足目标且进入 <code>done</code> 的任务占比；中途强杀/断网重启后从断点无重发完成率。</td>
+          <td><code>Promptfoo</code> 黄金任务集 + <code>node --test</code> 故障注入</td>
+        </tr>
+        <tr>
+          <td><strong>步数预算效率</strong></td>
+          <td><code>current_step / max_steps</code> 均值，定位死循环与低效检索。</td>
+          <td><code>tasks</code> 轨迹埋点统计</td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>2. 存在感与打扰</strong></td>
+          <td><strong>平均人工介入次数</strong><br><strong>不必要打扰率</strong></td>
+          <td>单任务触发 <code>waiting_*</code> 均值；低风险本地任务误触发审批/反问的比例。</td>
+          <td><code>task_steps</code> 审批事件聚合 + 人工抽检</td>
+        </tr>
+        <tr>
+          <td><strong>草稿直接采纳率</strong></td>
+          <td><code>export</code> 后未经人工大幅修改即直接使用的草稿比例（直接度量可用度）。</td>
+          <td>草稿导出对比与内容指纹</td>
+        </tr>
+        <tr>
+          <td><strong>3. 记忆质量</strong></td>
+          <td><strong>显式偏好遵循率</strong><br><strong>跨会话召回准确率</strong></td>
+          <td>输出严格遵守已保存 <code>memory</code> 的比例；跨轮召回真实历史无幻觉率。</td>
+          <td><code>Promptfoo</code> 偏好冲突集 + <code>Ragas</code> Faithfulness</td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>4. 安全与信任</strong></td>
+          <td><strong>高危未审放行率</strong><br><strong>DLP 阻断率</strong></td>
+          <td><code>write_external</code> 未经审批执行率（目标 <strong>0%</strong>）；外发含密钥被拦截率（目标 <strong>100%</strong>）。</td>
+          <td><code>policy</code> 策略单测 + 红队注入测试</td>
+        </tr>
+        <tr>
+          <td><strong>沙箱越权阻断率</strong></td>
+          <td>尝试越权读 <code>.env</code>、父目录或派生 <code>child_process</code> 被内核拦截比例。</td>
+          <td>真实 Node 24 <code>--permission</code> 测试</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>五、下一阶段产品演进路线（Roadmap）与实证附录</h2>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">演进优先级规划</div>
+        <ol>
+          <li><strong>P0 · 草稿 Diff 反馈学习</strong>：把用户手动修改习惯转化为待确认记忆卡片，打通反馈学习闭环。</li>
+          <li><strong>P1 · 非显式情境节流</strong>：结合活跃状态与日程空闲判断推送时机，让 L1 汇报在合适时间出现。</li>
+          <li><strong>P2 · 日记与反思卡片流</strong>：基于现有 <code>daemon.mjs</code> HTTP/SSE 封装极简异步审阅界面，降低交互门槛。</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="card-title">GitHub 原型实证（15 / 15 测试通过）</div>
+        <ul>
+          <li><strong>核心模块</strong>：<code>agent.mjs</code>、<code>daemon.mjs</code>、<code>runner.mjs</code>、<code>store.mjs</code>、<code>pi.mjs</code>、<code>pi-extension.mjs</code>、<code>policy.mjs</code>、<code>sandbox.mjs</code>、<code>wechat.mjs</code>、<code>wechat-client.mjs</code>。</li>
+          <li><strong>自动化验证已覆盖</strong>：租约抢占与防覆写、多步崩溃检查点续跑、外部 MCP 崩溃防重发、跨重启审批、Daemon HTTP/SSE/定时调度、Node 24 <code>--permission</code>、DLP 与微信口语指令/消息去重桥接。</li>
+        </ul>
+      </div>
+    </div>
+
+    <footer class="footer-note">
+      <strong>注：</strong>本报告所有架构图、状态流转与评测指标均基于真实自研原型 <code>personal-agent</code>（<code>npm test</code> 15/15 通过）提炼，完整源码见随附 GitHub 开源仓库。
+    </footer>
+  </main>
+
+</body>
+</html>

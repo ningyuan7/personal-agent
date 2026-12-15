@@ -1,0 +1,19 @@
+{
+  "name": "personal-agent",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "agent": "node agent.mjs",
+    "daemon": "node agent.mjs daemon",
+    "wechat-login": "node agent.mjs wechat-login",
+    "wechat-run": "node agent.mjs wechat-run --tools",
+    "test": "node --test agent.test.mjs"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.6.1",
+    "qrcode": "^1.5.4"
+  }
+}
